@@ -1,6 +1,6 @@
 # vishal-mourya-portfolio
 
-Portfolio of Vishal Mourya, AI and full-stack engineer, with an assistant that answers questions about the work.
+Portfolio of Vishal Mourya, AI engineer and software engineer, with an assistant that answers questions about the work.
 
 **Live:** https://portfolio-three-chi-51.vercel.app
 
@@ -12,7 +12,7 @@ cp .env.example .env     # add GEMINI_API_KEY
 npm run dev
 ```
 
-Without a key the site still works: the assistant falls back to keyword lookup.
+Without a Gemini key the site still works: the assistant falls back to keyword lookup. The contact form needs `RESEND_API_KEY`; without it, visitors are offered a ready-written email instead.
 
 ## How the assistant works
 

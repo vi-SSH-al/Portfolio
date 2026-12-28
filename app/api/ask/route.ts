@@ -1,6 +1,7 @@
 import { createLimiter, parseMessages, type StreamEvent } from "@/lib/chat";
 import { streamGemini } from "@/lib/gemini";
 import { fallbackAnswer, systemPrompt } from "@/lib/knowledge";
+import { addressOf, refuse, sameOrigin } from "@/lib/request";
 
 export const maxDuration = 60;
 
@@ -20,22 +21,10 @@ const limited = process.env.NODE_ENV === "production"; // evals run in parallel 
 const perMinute = createLimiter(8, 60_000);
 const perDay = createLimiter(80, 86_400_000);
 
-const refuse = (status: number, message: string) => Response.json({ error: message }, { status });
-
-function sameOrigin(req: Request) {
-  const origin = req.headers.get("origin");
-  if (!origin) return true; // scripts such as evals/run.ts; still rate limited
-  try {
-    return new URL(origin).host === req.headers.get("host");
-  } catch {
-    return false;
-  }
-}
-
 export async function POST(req: Request) {
   if (!sameOrigin(req)) return refuse(403, "This endpoint only serves the portfolio site.");
 
-  const ip = req.headers.get("x-forwarded-for")?.split(",")[0].trim() || "local";
+  const ip = addressOf(req);
   if (limited && !perMinute(ip)) return refuse(429, "That’s a lot of questions at once. Give it a minute and try again.");
   if (limited && !perDay(ip)) return refuse(429, "You’ve reached today’s limit. Email is the best way to continue.");
 

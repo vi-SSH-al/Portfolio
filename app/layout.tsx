@@ -11,7 +11,7 @@ import "./globals.css";
 const albert = Albert_Sans({ subsets: ["latin"], variable: "--font-albert" });
 
 const description =
-  "I build and ship AI systems inside real SaaS products: agents, search and AI workflows, including an agentic AI layer now live with colleges.";
+  "AI engineer who owns it, from first idea to live. I build AI agents, RAG systems and the software around them.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),

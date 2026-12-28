@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { parseAnswer } from "../lib/answer.ts";
 import { createLimiter, MAX_QUESTION, parseMessages } from "../lib/chat.ts";
+import { MAX_MESSAGE, parseContact } from "../lib/contact.ts";
 import { readEvents } from "../lib/gemini.ts";
 import { fallbackAnswer, lookup, sections } from "../lib/knowledge.ts";
 
@@ -74,4 +75,15 @@ test("event reader copes with chunks split anywhere, even inside a character", a
   const got: string[] = [];
   for await (const d of readEvents(body)) got.push(d);
   assert.deepEqual(got, ['{"t":"é→"}', "[DONE]"]);
+});
+
+test("contact: good messages pass, bad ones say what to fix, bots are spotted", () => {
+  const good = { name: "Asha\r\nBcc: x@y.co", email: " asha@example.com ", message: "Hello" };
+  assert.deepEqual(parseContact(good), { contact: { name: "Asha Bcc: x@y.co", email: "asha@example.com", message: "Hello" } });
+  assert.deepEqual(parseContact({ ...good, company_site: "spam" }), { bot: true });
+  for (const [bad, about] of [[{ name: " " }, /name/], [{ email: "asha@example" }, /email/], [{ email: "a@b.co, c@d.co" }, /email/], [{ message: "" }, /message/], [{ message: "x".repeat(MAX_MESSAGE + 1) }, /under/]] as const) {
+    const parsed = parseContact({ ...good, ...bad });
+    assert.ok("error" in parsed && about.test(parsed.error), JSON.stringify(parsed).slice(0, 80));
+  }
+  for (const junk of [null, undefined, "x", 3, { name: 1 }]) assert.ok("error" in parseContact(junk));
 });

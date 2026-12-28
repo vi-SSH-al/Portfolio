@@ -20,7 +20,7 @@ export type Flow = Stage[];
 export type WorkItem = {
   id: string;
   title: string;
-  /** Where it was released: pilot, shipped, internal, retired. Never imply more than is true. */
+  /** Where it was released: live, shipped, internal, retired. Not shown on the page; the assistant uses it so it never implies more than is true. */
   status?: string;
   /** Must make sense on its own to someone who doesn't code. */
   about: string;
@@ -32,8 +32,10 @@ export type WorkItem = {
   /** Engineering decisions worth talking about in an interview. */
   decisions: { title: string; why: string }[];
   result: string;
-  /** The strongest outcome or technical distinction, visible without opening the item. */
+  /** What came of it, in plain words. Visible without opening the item. */
   headline: string;
+  /** The panel beside the list: the result in a few words, what it means, and what I owned. */
+  impact: { big: string; means: string; owned: string };
   stack: string[];
   flow: Flow;
   question: string;
@@ -48,8 +50,6 @@ export type Project = {
   flow: Flow;
   code?: string;
   question: string;
-  /** Shown first, full width, with its architecture open. */
-  featured?: boolean;
 };
 
 export const person = {
@@ -65,18 +65,25 @@ export const person = {
   linkedin: "https://www.linkedin.com/in/mourya-vishal",
   leetcode: "https://leetcode.com/vishal_818/",
   resume: "/Vishal_Mourya_Resume.pdf",
-  headline: "I build and ship AI systems inside real SaaS products.",
+  headline: "AI engineer who owns it, from first idea to live.",
   intro:
-    "Agents, search and AI workflows, taken from first idea to production, with full-stack engineering behind them. Most recently: an agentic AI layer, built from scratch, piloted with 20 colleges and now live.",
+    "I build AI agents, RAG systems and the software around them: finding the problem, shaping the product, engineering it and taking it live.",
   /** What HR asks first. Shown in Contact and used by the assistant. */
   practical: [
     { label: "Notice period", value: "30 days, negotiable" },
-    { label: "Relocation", value: "Open to anywhere in India" },
+    { label: "Based in", value: "Ahmedabad, India" },
+    { label: "Relocation", value: "Anywhere in India" },
     { label: "Ways of working", value: "Remote, hybrid or on-site" },
-    { label: "Work authorisation", value: "Can work anywhere in India" },
   ],
-  mainTools: ["AI agents", "Semantic search", "Python", "FastAPI", "Elasticsearch", "PostgreSQL", "React", "AWS"],
 };
+
+/** The four things a recruiter looks for first, along the bottom of the hero. */
+export const facts = [
+  { label: "Currently at", value: person.company, note: `Engineer since ${person.since}` },
+  { label: "Experience", value: person.experience },
+  { label: "Location", value: person.location, note: "Open to relocation" },
+  { label: "Core skills", value: "Agentic AI, RAG, backend architecture", note: "Python, FastAPI, LangGraph, Node.js, React, AWS" },
+];
 
 /** Offered next to the assistant, near the end of the page. Each kind of visitor gets one good first question; "compare" opens the job-description box. */
 export const firstQuestions = [
@@ -85,7 +92,7 @@ export const firstQuestions = [
   { who: "An engineer?", label: "How do my AI agents respect permissions?", ask: "How do the AI agents Vishal built respect user permissions?" },
 ];
 
-/** used: "work" and "project" need a `where`; "also" means familiar, not shown on this page. */
+/** used: "work" and "project" need a `where`; "also" means familiar, and goes in the last row. */
 export type Skill = { name: string; used: "work" | "project" | "also"; where?: string };
 const work_ = (where: string, ...names: string[]): Skill[] => names.map((name) => ({ name, used: "work", where }));
 const project = (where: string, ...names: string[]): Skill[] => names.map((name) => ({ name, used: "project", where }));
@@ -95,13 +102,31 @@ export const skills: { group: string; items: Skill[] }[] = [
   {
     group: "AI engineering",
     items: [
-      ...work_("Almashines, in the agentic AI layer", "AI agents", "LLM tool calling"),
-      ...work_("Almashines, in alumni search", "Semantic and hybrid search", "Model fine-tuning"),
-      ...work_("Almashines, in job-referral matching", "Reranking"),
-      ...work_("Almashines, in conversation intelligence (Whisper and pyannote)", "Speech processing"),
-      ...project("Second Brain and Research Assistant", "RAG", "LangGraph"),
-      ...project("Second Brain (RAGAs, LangSmith) and Research Assistant (Langfuse)", "LLM evaluation and tracing"),
-      ...also("LangChain", "Hugging Face", "PyTorch", "MCP"),
+      ...work_("Almashines, in the agentic AI layer", "Agentic AI", "Multi-agent systems"),
+      ...project("Second Brain and Research Assistant", "RAG"),
+      ...work_("Almashines, in the agentic AI layer", "LLM tool calling"),
+      ...work_("Almashines, in alumni search", "Model fine-tuning"),
+      ...project("Second Brain, with RAGAs", "LLM evaluation"),
+    ],
+  },
+  {
+    group: "AI frameworks",
+    items: [
+      ...work_("Almashines, and personal projects", "LangGraph", "LangChain"),
+      ...project("Second Brain", "LangSmith", "RAGAs"),
+      ...project("Research Assistant", "Langfuse"),
+      ...also("Hugging Face", "PyTorch", "MCP"),
+    ],
+  },
+  {
+    group: "Backend",
+    items: [
+      ...work_("Almashines", "Backend architecture", "Microservices"),
+      ...work_("LinuxSocials and Almashines", "REST APIs"),
+      ...work_("Almashines, for AI microservices", "FastAPI"),
+      ...work_("Almashines, Study Aura and ZenPay", "Node.js"),
+      ...work_("Almashines", "Flask"),
+      ...work_("Almashines, on the main platform", "CodeIgniter"),
     ],
   },
   {
@@ -109,35 +134,27 @@ export const skills: { group: string; items: Skill[] }[] = [
     items: [
       ...work_("Almashines, for AI services and search", "Python"),
       ...work_("Almashines, and most personal projects", "TypeScript", "JavaScript"),
+      ...work_("Almashines, LinuxSocials and personal projects", "SQL"),
       ...work_("Almashines, on the main platform", "PHP"),
-      ...also("SQL", "Java", "C/C++"),
-    ],
-  },
-  {
-    group: "Backend",
-    items: [
-      ...work_("Almashines, for AI microservices", "FastAPI"),
-      ...work_("Almashines", "Flask"),
-      ...work_("Almashines, on the main platform", "CodeIgniter"),
-      ...work_("LinuxSocials and Almashines", "REST APIs"),
-      ...project("Study Aura and ZenPay", "Node.js"),
+      ...also("Java", "C/C++"),
     ],
   },
   {
     group: "Frontend",
     items: [
       ...work_("Almashines, and the AutoInfra dashboard", "React"),
+      ...project("Second Brain, DevQubes, ZenPay and this site", "Next.js"),
       ...work_("Almashines", "Angular"),
-      ...project("Second Brain, DevQubes, ZenPay and this website", "Next.js"),
     ],
   },
   {
-    group: "Data",
+    group: "Databases",
     items: [
-      ...work_("Almashines, in alumni search", "Elasticsearch"),
       ...work_("Almashines (conversation intelligence), LinuxSocials and several projects", "PostgreSQL"),
       ...work_("Almashines, and Study Aura", "MongoDB"),
-      ...project("Research Assistant", "OpenSearch", "Redis"),
+      ...work_("Almashines, and Research Assistant", "Redis"),
+      ...work_("Almashines, in alumni search", "Elasticsearch"),
+      ...project("Research Assistant", "OpenSearch"),
       ...project("AutoInfra", "DynamoDB"),
     ],
   },
@@ -151,21 +168,14 @@ export const skills: { group: string; items: Skill[] }[] = [
   },
 ];
 
-export const capabilities = [
-  { title: "Agentic AI systems", about: "Software that understands a request and carries it out.", proof: ["agents", "second-brain"] },
-  { title: "Search and matching", about: "Finding the right person or document, even when the words differ.", proof: ["search", "matching", "arxiv-rag"] },
-  { title: "Backend and AI pipelines", about: "The services, data and security behind a product.", proof: ["conversations", "agreements", "matching"] },
-  { title: "Full-stack products", about: "Web apps, from the database to the screen.", proof: ["autoinfra", "second-brain", "website"] },
-];
-
 export const company =
-  "Building and evolving an alumni-management SaaS platform that serves more than 2,000 communities worldwide, with a focus on AI-powered discovery, intelligent workflows and product engineering.";
+  "An alumni-management SaaS platform for more than 2,000 communities.";
 
-/** The first item is the flagship and gets its own showcase. The rest appear in the list below it, in this order. */
+/** Shown in this order, strongest first. */
 export const work: WorkItem[] = [
   {
     id: "agents",
-    title: "Agentic AI layer for a SaaS platform",
+    title: "Agentic AI layer",
     status: "Live",
     about: "I built a system of AI agents that lets college staff ask for what they need in plain language, then does the work across the platform.",
     problem: "Finding alumni, building reports and running workflows meant moving between modules and doing each step by hand. Staff had to know how the platform was organised to get anything done.",
@@ -178,17 +188,18 @@ export const work: WorkItem[] = [
       { title: "Built the tool interactions", detail: "Implemented the tools that let agents use real platform features." },
       { title: "Integrated it into the platform", detail: "Connected new Python services to an established, multi-tenant SaaS product." },
       { title: "Made execution permission-aware", detail: "Put the same access rules people have around everything an agent reads or does." },
-      { title: "Took it through pilot to launch", detail: "Released it to 20 colleges, improved it from their feedback, and took it live." },
+      { title: "Took it from testing to launch", detail: "Released it to a first group of clients, improved it from their feedback, and took it live." },
     ],
     decisions: [
       { title: "Act, not only answer", why: "A standalone chatbot could only describe what to do. Tool calling lets the agents use real platform features, so one request can complete several related actions." },
       { title: "Permissions as a boundary, not a step", why: "Many organisations and roles share the platform. Both data retrieval and tool execution sit inside one permission-aware boundary, so an agent can never reach something the person asking couldn’t open themselves." },
       { title: "Structured retrieval first", why: "The platform’s data is already structured, so agents reach it through tools and structured queries. Vector retrieval was deferred, so this is not a RAG system." },
-      { title: "Kept the pilot focused", why: "Pilot colleges mostly asked for interface changes, and for more modules to be included. I left the extra modules out on purpose." },
+      { title: "Kept the first release focused", why: "Early users mostly asked for interface changes, and for more modules to be included. I left the extra modules out on purpose." },
       { title: "Extend, don’t rewrite", why: "The agents run in Python and FastAPI and connect to the established product, which keeps doing what it already does." },
     ],
-    result: "Piloted with 20 college clients, improved from their feedback, and now live across clients.",
-    headline: "Built from scratch, piloted with 20 colleges, now live",
+    result: "Designed and built from scratch, improved from early client feedback, and now live across clients.",
+    headline: "Staff ask in plain words, and the work gets done",
+    impact: { big: "Say it once. It’s done.", means: "AI agents doing real work for college staff, built from scratch.", owned: "Use cases, orchestration, tools, permissions and release" },
     stack: ["Python", "FastAPI", "Multi-agent architecture", "LLM tool calling", "Structured retrieval"],
     flow: [
       [{ label: "Request", kind: "end", detail: "Someone types what they want, such as “Find alumni working in design and prepare a report.” They don’t need to know which module does it." }],
@@ -226,6 +237,7 @@ export const work: WorkItem[] = [
     ],
     result: "60% higher user engagement, tracked in Google Analytics, and 95% measured search precision (the share of results that are relevant). It ran in 10 communities until the agentic AI layer replaced it.",
     headline: "60% higher user engagement",
+    impact: { big: "60%", means: "higher user engagement, tracked in Google Analytics.", owned: "Data pipeline, fine-tuned model and hybrid search" },
     stack: ["Python", "Fine-tuned embeddings", "Elasticsearch"],
     flow: [
       [{ label: "Alumni profiles", kind: "end", detail: "Job roles, designations, industries and experience, written in many different ways." }],
@@ -250,7 +262,8 @@ export const work: WorkItem[] = [
       { title: "Calibrated scores", why: "Raw similarity scores are hard to interpret. A piecewise calibration step makes them comparable before the LLM verifies and reranks the shortlist." },
     ],
     result: "Built from zero to a shipped conversational referral platform, using staged candidate filtering and bounded AI reranking.",
-    headline: "Built from zero to shipped, with bounded AI reranking",
+    headline: "A shortlist of alumni who may refer you",
+    impact: { big: "The right person to ask", means: "Job seekers matched with alumni who may refer them, on a platform built from zero.", owned: "Architecture, matching, conversation flow and integration" },
     stack: ["Python", "FastAPI", "Embeddings", "LLM reranking", "YAML state machine", "PHP CodeIgniter"],
     flow: [
       [{ label: "Conversation", note: "YAML state machine", kind: "step", detail: "Collects what the job seeker needs. The state machine decides each next step, not the model." }],
@@ -264,7 +277,7 @@ export const work: WorkItem[] = [
   },
   {
     id: "conversations",
-    title: "Conversation intelligence for sales teams",
+    title: "Conversation intelligence",
     status: "Internal tool",
     about: "Turns recorded customer meetings into summaries, follow-ups and CRM updates for Sales and Customer Success.",
     problem: "Writing up meetings and updating the CRM takes a lot of effort, and action items get lost between conversations.",
@@ -277,6 +290,7 @@ export const work: WorkItem[] = [
     ],
     result: "A recorded meeting becomes a summary, follow-ups and CRM updates, with up to 70% less manual follow-up.",
     headline: "From Google Meet to the CRM, automatically",
+    impact: { big: "From Meet to CRM", means: "Recorded calls become summaries, follow-ups and CRM updates, automatically.", owned: "Architecture, from meeting capture to CRM" },
     stack: ["Chrome extension", "Python", "PostgreSQL (NeonDB)", "Whisper", "pyannote", "LLM summarisation"],
     flow: [
       [{ label: "Google Meet", note: "Chrome extension", kind: "end", detail: "The extension detects a meeting and records only with permission." }],
@@ -305,6 +319,7 @@ export const work: WorkItem[] = [
     ],
     result: "Client onboarding went from about 2 weeks to under 48 hours.",
     headline: "Onboarding: 2 weeks to under 48 hours",
+    impact: { big: "2 weeks to under 48 hours", means: "to get a new client onboarded.", owned: "Design and deployment of the service" },
     stack: ["Microservice", "JWE", "Role-based access control"],
     flow: [
       [{ label: "Product request", kind: "end", detail: "A product asks the service to handle an agreement." }],
@@ -327,7 +342,8 @@ export const work: WorkItem[] = [
       { title: "Insights where people already look", why: "They appear in the existing dashboards, so administrators don’t need another tool." },
     ],
     result: "Administrators get automatic insights on engagement, placements and community activity.",
-    headline: "Live in client dashboards",
+    headline: "Automatic insights, without the manual analysis",
+    impact: { big: "Numbers that explain themselves", means: "Automatic insights inside the dashboards administrators already use.", owned: "The AI analytics features in the dashboards" },
     stack: [],
     flow: [
       [
@@ -350,7 +366,7 @@ export const alsoAtWork = [
   "Worked with product managers, designers, QA and DevOps, and coordinated work with interns.",
 ];
 
-export const almashines = { role: "Full Stack Developer", dates: "January 2025 to present", stack: "Python, FastAPI, Flask, PHP CodeIgniter, Angular, React, JavaScript, TypeScript, Elasticsearch, PostgreSQL, MongoDB, Docker, AWS Lightsail" };
+export const almashines = { role: "Full Stack Developer", dates: "January 2025 to present", stack: "Python, FastAPI, Flask, LangChain, LangGraph, Node.js, PHP CodeIgniter, Angular, React, JavaScript, TypeScript, SQL, Elasticsearch, PostgreSQL, MongoDB, Redis, Docker, AWS Lightsail" };
 
 export const internship = {
   company: "LinuxSocials",
@@ -365,7 +381,6 @@ export const internship = {
 export const projects: Project[] = [
   {
     id: "autoinfra",
-    featured: true,
     title: "AutoInfra",
     about: "Sets up cloud servers, storage and networking on AWS from a plain-language request, with a live dashboard of progress.",
     choice: "The LLM decides what is needed, but only custom tools touch AWS. Every job is tracked, and a failed step triggers a rollback.",
@@ -418,27 +433,6 @@ export const projects: Project[] = [
     ],
     question: "How does the Research Assistant decide which papers are relevant?",
   },
-  {
-    id: "website",
-    title: "This website’s AI assistant",
-    about: "Answers questions about me, links answers to their source on this page, and compares my profile with a job description.",
-    choice: "No vector database. My whole profile fits in one prompt, so retrieval would only add a way to miss something. If the main model fails, a second one answers, then a keyword search. 18 behaviour tests cover things like invented facts and prompt injection.",
-    stack: ["Next.js", "TypeScript", "Gemini"],
-    flow: [
-      [{ label: "Your question", kind: "end" }],
-      [{ label: "Checks", note: "size, origin, rate limit", kind: "step" }],
-      {
-        oneOf: [
-          { label: "Gemini", note: "full profile in context", kind: "model" },
-          { label: "Keyword lookup", note: "if Gemini is down", kind: "step" },
-        ],
-      },
-      [{ label: "Source filter", note: "unknown sources dropped", kind: "step" }],
-      [{ label: "Answer with sources", kind: "end" }],
-    ],
-    // Add once this version is pushed: code: "https://github.com/vi-SSH-al/Portfolio",
-    question: "How does this website's assistant work?",
-  },
 ];
 
 export const earlier = [
@@ -459,20 +453,23 @@ export const education = {
 export const certifications = [
   {
     name: "Generative AI Professional",
-    issuer: "Oracle Cloud Infrastructure, 2025",
+    issuer: "Oracle, 2025",
     href: "https://catalog-education.oracle.com/ords/certview/sharebadge?id=BFC1319BD4C09B35BDCE9AFEADF11A858F8BEFA8A9E8F98EF3382E862228643B",
   },
   {
     name: "Data Science Professional",
-    issuer: "Oracle Cloud Infrastructure, 2025",
+    issuer: "Oracle, 2025",
     href: "https://catalog-education.oracle.com/ords/certview/sharebadge?id=DDCB1D091122F03120076CD81974FC07289878A3345FECCCA527CD2513B29555",
   },
 ];
 
-export const about = [
-  "I start with the problem and the people who have it, then work out whether software, automation or AI is the right answer.",
-  "Then I stay with it through design, build, release and feedback. Most of my work adds AI to a product that already has customers, so it has to fit what is there and be worth using.",
-];
+/** Who I am and how I work. Projects and results belong in `work`, not here. */
+export const about = {
+  lead: "It’s easy to make AI look smart. I make it useful.",
+  text: [
+    "I’m an AI engineer and a software engineer, so I build the whole thing: the agents that do the work, the backend that runs them and the screens people use.",
+  ],
+};
 
 /**
  * Facts only the assistant uses. This is the place to add answers to questions recruiters keep asking.
@@ -480,15 +477,16 @@ export const about = [
  */
 export const assistantFacts: string[] = [
   "Code for the work at Almashines belongs to the company and is not public.",
+  "Vishal built this website and its assistant with Next.js, TypeScript and Gemini. The whole profile is given to the model as context, so there is no vector database. If the main model fails, a second one answers, then a keyword search. The code is at https://github.com/vi-SSH-al/Portfolio.",
   "Second Brain, Research Assistant and AutoInfra have no public code yet. Vishal can be asked for a walkthrough by email.",
   "User engagement is measured in Google Analytics and reviewed monthly and quarterly. Search precision was measured on a custom dataset created with AI and reviewed by people; the dataset size and baseline are not recorded here.",
   "Vishal joined Almashines in January 2025 as an intern and moved to a full-time position after six months through a pre-placement offer. Mention this only when asked about internships, contract type or full-time dates.",
-  "The 2,000+ communities are the reach of the whole Almashines platform. The agentic AI layer was piloted with 20 college clients and is now live across various clients, but not for some of the least active ones, so not every community has it. The exact number of live clients is not recorded here. The semantic search ran in 10 communities and was later shut down because the agentic AI layer is a more capable replacement.",
+  "The 2,000+ communities are the reach of the whole Almashines platform. The agentic AI layer was first tested with a small group of clients and is now live across various clients, but not for some of the least active ones, so not every community has it. The exact number of live clients is not recorded here. The semantic search ran in 10 communities and was later shut down because the agentic AI layer is a more capable replacement.",
   "The résumé also lists these, which the page leaves out to stay short: CrewAI, AutoGen, OpenAI SDK, TensorFlow, Keras, scikit-learn, Pinecone, MySQL, Prisma, Express, Tailwind CSS, Postman.",
   "Vishal did not build the whole Almashines platform alone. Vishal's part is given for each piece of work.",
   "The résumé mentions 90% for job-referral matching. It comes from an implementation detail, evaluating 10 profiles in one model call, and is not a measured improvement in hiring, cost or accuracy. Do not offer it as a result. No hiring or placement results are recorded here.",
-  "Not recorded here: whether the agentic AI layer uses an agent framework, which language models it uses, how failures are handled, and how the agreement service identifies the calling product.",
+  "LangChain, LangGraph, Redis, Node.js and SQL were used in work at Almashines, but which piece of work used which is not recorded here. Also not recorded: which language models it uses, how failures are handled, and how the agreement service identifies the calling product.",
   "How the reduction in manual follow-up (up to 70%) was measured is not recorded here.",
   "The AI insights for institutions are live across various clients, except some of the least active ones.",
-  "Team sizes, pilot usage numbers and salary expectations are not recorded here.",
+  "Team sizes, the size of the test group, usage numbers and salary expectations are not recorded here.",
 ];
